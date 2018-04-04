@@ -1,5 +1,5 @@
-在去年两周一次的技术分享会上，我分享的主题是《EventBus源码解析》，分享流程是按照EventBus的使用方式，一步一步去解读源码是怎么实现功能的。将其放在公司博客上，更加方便android小伙伴去查阅、测试、理解和思考。
-###### git链接：[http://git.etouch.cn/gitbucket/xujun/EventBusTest"](http://git.etouch.cn/gitbucket/xujun/EventBusTest) 
+在去年两周一次的技术分享会上，我分享的主题是《EventBus源码解析》，分享流程是按照EventBus的使用方式，一步一步去解读源码是怎么实现功能的。将其放在公司博客上，更加方便android小伙伴去查阅、测试、理解和思考。(现在转到我自己的文档下面)
+###### git链接：[https://github.com/xulijun6564/EventBusTest](https://github.com/xulijun6564/EventBusTest)
 里面包含EventBus的来由历史，优缺点，源码和源码介绍的ppt，以及测试demo，接下来的篇幅就不再重复描述，老司机在会议上告诉我们如果要使用广播的地方，我们尽量都使用这个EventBus，它的便捷我们应该毋庸置疑啦。
 ##### EventBus的使用
 其实EventBus的使用非常简单，只需要简单的四步。在我们常用的功能实现上，一般情况也只需要围绕这四步做处理。当然他还有一些其他功能，但是在我们的项目中没有进行使用
