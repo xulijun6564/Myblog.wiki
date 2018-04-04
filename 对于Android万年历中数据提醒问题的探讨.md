@@ -2,10 +2,10 @@
 提醒类型的数据是万年历活跃的保证，也可以说是万年历的客户端核心。提醒类型有很多：闹钟，日程，节气，节假日，公众提醒，天气变化等等。客户端必须要保证这些数据在后台准时准点能够进行提醒，在李恒研究的service保活的前提下，就是要正确的设置这些数据的提醒时间。
 ## 2、Android提醒使用技术
 Android中采用系统级别的提醒服务类AlarmManager进行定时提醒，在特定的时刻为我们广播一个指定的Intent。（网上有很多关于这个类的博客，这里就不细讲）[http://blog.csdn.net/wangxingwu_314/article/details/8060312](http://)
-​
+<br>
 添加提提醒使用的地方：
-​
-<code>
+
+```
 /**
      * 添加一个提醒, requestCode作为一个唯一的标示 这里传相关bean对象的id值
      */
@@ -22,15 +22,15 @@ Android中采用系统级别的提醒服务类AlarmManager进行定时提醒，�
         cal.set(Calendar.SECOND, second);
         UtilsManager.setAlarm(am, AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pendingIntent);
     }
-</code>
-​
+```
+
 从上面代码的注释可以看到，需要一个唯一的requestCode，这个唯一的requestCode使用在初始化PendingIntent当中，初始化参数中又传递了一个自定义的行为，最后这个PendingIntent对象设置给了AlarmManager对象，从而做到到了对应的时间去执行自定义的行为。
-​
+<br>
 PendingIntent这里不做多的介绍：[http://blog.csdn.net/yuzhiboyi/article/details/8484771](http://)
-​
+<br>
 需要注意：它的三个方法类的静态方法，分别对应着Intent的3个行为，想要使用不同的行为请使用对应的方法。不然达不到想要的效果。
-​
-**最重要的一点：requestCode要唯一**
+<br>
+​**最重要的一点：requestCode要唯一**
 ##### 原因：
 由于万年历数据有不同的类型，在相同的时间点有可能有不同的提醒数据，那么在这个时候就需要设置多个AlarmManager去进行管理，如果PendingIntent传人的requestCode相同，这个时候后设置的AlarmManager将会覆盖前一个值，这样肯定不符合我们的要求了，因为我们要求这些数据都要进行提醒。
 ​
@@ -55,38 +55,38 @@ PendingIntent这里不做多的介绍：[http://blog.csdn.net/yuzhiboyi/article/
 新表的列：唯一id(id)， 数据id(data_id)， 数据id来自哪个表(data_id_from)，这三列足以。
 有了这个表，通过数据id和数据id来自哪个表就能查询到唯一的id，将其用做提醒是的requestCode，假设再来一种数据类型和数据类型表，我们只需要新增一个数据id来自哪个表这一列的值就好了，包括节气等等数据，都能通过这个去转换，
 ​
-##### 取消提醒：
-​
-<code>
-/**
-   * 移除一个提醒
-   * 
-   * @param ctx
-   * @param requestCode
-   *            作为一个唯一的标示 ,这里传相关bean对象的id值
-   * @param isNeedDelOtherData
-   */
-  public static void removeAlarmManager(Context ctx, int requestCode,
-      boolean isNeedDelOtherData) {
-    if (isNeedDelOtherData) {
-      DBManager db = DBManager.open(ctx);
-      db.clearOneDataToEcalendarTableDataOnOtherData(requestCode);
+##### 取消提醒:
+
+```
+ /**
+     * 移除一个提醒
+     *
+     * @param ctx
+     * @param requestCode        作为一个唯一的标示 ,这里传相关bean对象的id值
+     * @param isNeedDelOtherData
+     */
+    public static void removeAlarmManager(Context ctx, int requestCode, boolean isNeedDelOtherData) {
+        if (isNeedDelOtherData) {
+            DBManager db = DBManager.open(ctx);
+            db.clearOneDataToEcalendarTableDataOnOtherData(requestCode);
+        }
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        Intent intent = new Intent(
+                NoticesReceiver.ACTION_SUISENT_GETNEEDREMINDID);
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(ctx,
+                UtilsManager.getDateRemindRequestCode(ctx, requestCode, EDataProrerties.RemindDataIDFrom.UGC_DATA), intent, 0);
+        am.cancel(pendingIntent);
     }
-    AlarmManager am = (AlarmManager) ctx
-        .getSystemService(Context.ALARM_SERVICE);
-    Intent intent = new Intent(
-        NoticesReceiver.ACTION_SUISENT_GETNEEDREMINDID);
-    PendingIntent pendingIntent = PendingIntent.getBroadcast(ctx,
-        UtilsManager.getDateRemindRequestCode(ctx, requestCode, EDataProrerties.RemindDataIDFrom.UGC_DATA), intent, 0);
-    am.cancel(pendingIntent);
-  }
-}
-</code>
-​
+```
+
 取消提醒就是使用AlarmManager的cancel方法
-###### 需要注意两点：
+###需要注意两点：
 1、取消肯定是取消我们设置的提醒，所以我们在取消传人的PendingIntent对象的requestCode要和我们设置的一致
+<br>
 2、在设置提醒的时候的Intent初始化的时候设置了Action
+<br>
 例如：
-Intent intent = new Intent(NoticesReceiver.ACTION_SUISENT_GETNEEDREMINDID);
+<br>
+``Intent intent = new Intent(NoticesReceiver.ACTION_SUISENT_GETNEEDREMINDID);``
+<br>
 在取消的时候必须也要使用设置时相同Action的intent对象，否则不能cancel掉。
